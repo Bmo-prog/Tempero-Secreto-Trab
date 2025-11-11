@@ -17,9 +17,29 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/notifications.php';
 require_once __DIR__ . '/recipe_actions.php';
 require_once __DIR__ . '/admin_functions.php';
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/rate_limit.php';
+require_once __DIR__ . '/security_headers.php';
+require_once __DIR__ . '/audit_log.php';
+require_once __DIR__ . '/secure_upload.php';
+
+// Configurar headers de segurança
+SecurityHeaders::configure();
+SecurityHeaders::hideServerInfo();
+
+// Inicializar auditoria e rate limiter
+$auditLog = new AuditLog($pdo);
+$rateLimiter = new RateLimiter($pdo);
 
 // Verificar se o usuário está logado
 if (isset($_SESSION['user_id'])) {
+    // Verificar expiração de sessão primeiro
+    if (!checkSessionExpiration()) {
+        // Sessão expirada, redirecionar para login
+        header('Location: ' . SITE_URL . '?route=login&session_expired=1');
+        exit;
+    }
+    
     $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $user = $stmt->fetch();

@@ -40,7 +40,7 @@ $stmt = $pdo->query("
     SELECT r.title, r.id, COUNT(l.recipe_id) as likes_count
     FROM recipes r
     LEFT JOIN likes l ON r.id = l.recipe_id
-    GROUP BY r.id
+    GROUP BY r.id, r.title
     ORDER BY likes_count DESC
     LIMIT 5
 ");
@@ -51,7 +51,7 @@ $stmt = $pdo->query("
     SELECT u.username, u.full_name, COUNT(r.id) as recipe_count
     FROM users u
     LEFT JOIN recipes r ON u.id = r.user_id
-    GROUP BY u.id
+    GROUP BY u.id, u.username, u.full_name
     ORDER BY recipe_count DESC
     LIMIT 5
 ");
@@ -62,7 +62,7 @@ $stmt = $pdo->query("
     SELECT c.name, COUNT(r.id) as recipe_count
     FROM categories c
     LEFT JOIN recipes r ON c.id = r.category_id
-    GROUP BY c.id
+    GROUP BY c.id, c.name
     ORDER BY recipe_count DESC
 ");
 $categories_stats = $stmt->fetchAll();

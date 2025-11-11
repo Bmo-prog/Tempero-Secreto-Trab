@@ -151,15 +151,18 @@ body {
 }
 
 .btn-primary {
-    background-color: var(--black);
-    border-color: var(--black);
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--black) !important;
+    font-weight: 600;
 }
 
 .btn-primary:hover {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
-    color: var(--black);
+    background-color: var(--primary-dark) !important;
+    border-color: var(--primary-dark) !important;
+    color: var(--black) !important;
     transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
 }
 
 /* Seções */
@@ -323,6 +326,7 @@ footer {
     color: var(--primary-dark);
 }
 
+.category-pill.active i,
 .category-pill:hover i {
     color: var(--black);
 }
@@ -454,6 +458,55 @@ footer a:hover {
     color: white;
 }
 
+/* Estilos para Toasts modernos */
+.toast-container {
+    z-index: 1030;
+}
+
+.toast {
+    min-width: 300px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toast.bg-success {
+    background-color: var(--success) !important;
+}
+
+.toast.bg-danger {
+    background-color: var(--danger) !important;
+}
+
+.toast.bg-warning {
+    background-color: var(--warning) !important;
+    color: #000 !important;
+}
+
+.toast.bg-info {
+    background-color: #3498db !important;
+}
+
+.toast-body {
+    font-weight: 500;
+    padding: 1rem;
+}
+
+.toast-body i {
+    font-size: 1.2rem;
+}
+
 /* Estilos responsivos */
 @media (max-width: 768px) {
     .recipe-card .card-img-top {
@@ -463,4 +516,8 @@ footer a:hover {
     .recipe-image {
         max-height: 300px;
     }
-} 
+    
+    .toast {
+        min-width: 280px;
+    }
+}

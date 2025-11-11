@@ -66,16 +66,50 @@ function setMessage($type, $message) {
 }
 
 /**
- * Exibe as mensagens flash
+ * Exibe as mensagens flash com toasts modernos
  */
 function displayMessages() {
     if (isset($_SESSION['messages']) && !empty($_SESSION['messages'])) {
-        foreach ($_SESSION['messages'] as $message) {
-            echo '<div class="alert alert-' . $message['type'] . ' alert-dismissible fade show" role="alert">';
-            echo $message['text'];
-            echo '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+        // Container para os toasts (z-index menor que modal)
+        echo '<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1030;">';
+        
+        foreach ($_SESSION['messages'] as $index => $message) {
+            // Ícones por tipo
+            $icons = [
+                'success' => '<i class="fas fa-check-circle me-2"></i>',
+                'danger' => '<i class="fas fa-exclamation-circle me-2"></i>',
+                'warning' => '<i class="fas fa-exclamation-triangle me-2"></i>',
+                'info' => '<i class="fas fa-info-circle me-2"></i>'
+            ];
+            
+            $icon = $icons[$message['type']] ?? $icons['info'];
+            $bgClass = 'bg-' . $message['type'];
+            
+            echo '<div id="toast-' . $index . '" class="toast align-items-center text-white ' . $bgClass . ' border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="5000">';
+            echo '<div class="d-flex">';
+            echo '<div class="toast-body">';
+            echo $icon . $message['text'];
+            echo '</div>';
+            echo '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>';
+            echo '</div>';
             echo '</div>';
         }
+        
+        echo '</div>';
+        
+        // Script para mostrar os toasts automaticamente
+        echo '<script>';
+        echo 'document.addEventListener("DOMContentLoaded", function() {';
+        foreach ($_SESSION['messages'] as $index => $message) {
+            echo 'var toastEl = document.getElementById("toast-' . $index . '");';
+            echo 'if (toastEl) {';
+            echo 'var toast = new bootstrap.Toast(toastEl);';
+            echo 'toast.show();';
+            echo '}';
+        }
+        echo '});';
+        echo '</script>';
+        
         // Limpar as mensagens após exibi-las
         $_SESSION['messages'] = [];
     }

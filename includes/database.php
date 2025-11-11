@@ -11,5 +11,16 @@ try {
         ]
     );
 } catch (PDOException $e) {
+    // Se for uma requisição de API, retornar JSON
+    if (defined('API_REQUEST')) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Erro na conexão com o banco de dados',
+            'message' => $e->getMessage()
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     die("Erro na conexão com o banco de dados: " . $e->getMessage());
 } 

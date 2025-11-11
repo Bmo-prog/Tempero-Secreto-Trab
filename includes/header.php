@@ -22,6 +22,7 @@
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="<?php echo SITE_URL; ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?php echo SITE_URL; ?>/assets/css/fixes.css">
 
     <!-- jQuery primeiro -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -44,10 +45,10 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav <?php echo isLoggedIn() ? 'mx-auto' : 'ms-auto'; ?>">
                     <li class="nav-item">
                         <a class="nav-link" href="<?php echo SITE_URL; ?>?route=feed" aria-label="Explorar receitas">
-                            <i class="fas fa-search me-1" aria-hidden="true"></i>Explorar
+                            <i class="fas fa-search me-1" aria-hidden="true"></i>Explorar Receitas
                         </a>
                     </li>
                     <?php if (isLoggedIn()): ?>
@@ -116,7 +117,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo SITE_URL; ?>?route=register" aria-label="Criar nova conta">
-                                <i class="fas fa-user-plus me-1" aria-hidden="true"></i>Registrar
+                                <i class="fas fa-user-plus me-1" aria-hidden="true"></i>Criar Conta
                             </a>
                         </li>
                     <?php endif; ?>
@@ -199,6 +200,4 @@
     p {
         margin-bottom: 1.5em;
     }
-    </style>
-</body>
-</html> 
+    </style> 

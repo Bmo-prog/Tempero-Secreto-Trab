@@ -15,10 +15,10 @@ $featured_recipes = $stmt->fetchAll();
 
 // Buscar categorias populares
 $stmt = $pdo->prepare("
-    SELECT c.*, COUNT(r.id) as recipe_count
+    SELECT c.id, c.name, c.description, c.icon, c.created_at, c.updated_at, COUNT(r.id) as recipe_count
     FROM categories c
     LEFT JOIN recipes r ON c.id = r.category_id AND r.status = 'approved'
-    GROUP BY c.id
+    GROUP BY c.id, c.name, c.description, c.icon, c.created_at, c.updated_at
     HAVING recipe_count > 0
     ORDER BY recipe_count DESC
     LIMIT 6
@@ -38,11 +38,6 @@ $popular_categories = $stmt->fetchAll();
                     <a href="<?php echo SITE_URL; ?>?route=feed" class="btn btn-primary btn-lg rounded-pill px-4 py-3 shadow-lg" style="position: relative; z-index: 2;" onclick="console.log('Botão clicado'); return true;">
                         <i class="fas fa-search me-2"></i>Explorar Receitas
                     </a>
-                    <?php if (!isLoggedIn()): ?>
-                    <a href="<?php echo SITE_URL; ?>?route=register" class="btn btn-outline-light btn-lg rounded-pill px-4 py-3" style="position: relative; z-index: 2;">
-                        <i class="fas fa-user-plus me-2"></i>Criar Conta
-                    </a>
-                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -81,11 +76,11 @@ $popular_categories = $stmt->fetchAll();
         <div class="col-md-6 col-lg-4">
             <div class="card recipe-card h-100">
                 <?php if (!empty($recipe['image_url'])): ?>
-                <img src="<?php echo SITE_URL; ?>/uploads/recipes/<?php echo htmlspecialchars($recipe['image_url']); ?>" 
+                <img src="<?php echo SITE_URL; ?>/uploads/<?php echo htmlspecialchars($recipe['image_url']); ?>" 
                      class="card-img-top" alt="<?php echo htmlspecialchars($recipe['title']); ?>">
                 <?php else: ?>
-                <img src="<?php echo SITE_URL; ?>/assets/img/recipe-placeholder.jpg" 
-                     class="card-img-top" alt="Imagem padrão">
+                <img src="<?php echo SITE_URL; ?>/assets/img/recipe-placeholder.svg" 
+                     class="card-img-top" alt="Imagem da receita">
                 <?php endif; ?>
                 <div class="card-body">
                     <h5 class="card-title"><?php echo htmlspecialchars($recipe['title']); ?></h5>

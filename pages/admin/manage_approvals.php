@@ -100,50 +100,91 @@ $pending_comments = $stmt->fetchAll();
 ?>
 
 <div class="container mt-4">
-    <h2>Gerenciar Aprovações</h2>
+    <?php displayMessages(); ?>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="fas fa-clipboard-check text-primary me-2"></i>
+            Gerenciar Aprovações
+        </h2>
+        <span class="badge bg-primary fs-6">
+            <?= count($pending_recipes) + count($pending_comments) ?> pendente(s)
+        </span>
+    </div>
     
     <!-- Receitas Pendentes -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h3>Receitas Pendentes</h3>
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-utensils me-2"></i>
+                Receitas Pendentes
+                <?php if (!empty($pending_recipes)): ?>
+                    <span class="badge bg-light text-primary ms-2"><?= count($pending_recipes) ?></span>
+                <?php endif; ?>
+            </h4>
         </div>
         <div class="card-body">
             <?php if (empty($pending_recipes)): ?>
-                <p class="text-muted">Não há receitas pendentes de aprovação.</p>
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3 mb-0">Não há receitas pendentes de aprovação.</p>
+                </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table">
-                        <thead>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
                             <tr>
                                 <th>Título</th>
                                 <th>Autor</th>
                                 <th>Categoria</th>
                                 <th>Data</th>
-                                <th>Ações</th>
+                                <th class="text-center">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($pending_recipes as $recipe): ?>
                                 <tr>
                                     <td>
-                                        <a href="<?= SITE_URL ?>?route=view_recipe&id=<?= $recipe['id'] ?>" target="_blank">
+                                        <a href="<?= SITE_URL ?>?route=view_recipe&id=<?= $recipe['id'] ?>" target="_blank" class="text-decoration-none fw-bold">
+                                            <i class="fas fa-external-link-alt me-1 text-muted" style="font-size: 0.8rem;"></i>
                                             <?= htmlspecialchars($recipe['title']) ?>
                                         </a>
                                     </td>
-                                    <td><?= htmlspecialchars($recipe['author_name']) ?></td>
-                                    <td><?= htmlspecialchars($recipe['category_name']) ?></td>
-                                    <td><?= date('d/m/Y H:i', strtotime($recipe['created_at'])) ?></td>
                                     <td>
-                                        <form method="POST" class="d-inline">
-                                            <input type="hidden" name="item_type" value="recipe">
-                                            <input type="hidden" name="item_id" value="<?= $recipe['id'] ?>">
-                                            <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">
-                                                Aprovar
-                                            </button>
-                                            <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">
-                                                Rejeitar
-                                            </button>
-                                        </form>
+                                        <i class="fas fa-user text-muted me-1"></i>
+                                        <?= htmlspecialchars($recipe['author_name']) ?>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-tag me-1"></i>
+                                            <?= htmlspecialchars($recipe['category_name']) ?>
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">
+                                        <i class="far fa-clock me-1"></i>
+                                        <?= date('d/m/Y H:i', strtotime($recipe['created_at'])) ?>
+                                    </td>
+                                    <td>
+                                        <div class="d-inline-flex gap-2 justify-content-center w-100">
+                                            <form method="POST" action="" class="d-inline m-0">
+                                                <input type="hidden" name="item_id" value="<?= $recipe['id'] ?>">
+                                                <input type="hidden" name="item_type" value="recipe">
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="fas fa-check me-1"></i>
+                                                    Aprovar
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="" class="d-inline m-0">
+                                                <input type="hidden" name="item_id" value="<?= $recipe['id'] ?>">
+                                                <input type="hidden" name="item_type" value="recipe">
+                                                <input type="hidden" name="action" value="reject">
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-times me-1"></i>
+                                                    Rejeitar
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -155,49 +196,77 @@ $pending_comments = $stmt->fetchAll();
     </div>
 
     <!-- Comentários Pendentes -->
-    <div class="card">
-        <div class="card-header">
-            <h3>Comentários Pendentes</h3>
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-warning text-dark">
+            <h4 class="mb-0">
+                <i class="fas fa-comments me-2"></i>
+                Comentários Pendentes
+                <?php if (!empty($pending_comments)): ?>
+                    <span class="badge bg-dark ms-2"><?= count($pending_comments) ?></span>
+                <?php endif; ?>
+            </h4>
         </div>
         <div class="card-body">
             <?php if (empty($pending_comments)): ?>
-                <p class="text-muted">Não há comentários pendentes de aprovação.</p>
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3 mb-0">Não há comentários pendentes de aprovação.</p>
+                </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table">
-                        <thead>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
                             <tr>
                                 <th>Comentário</th>
                                 <th>Autor</th>
                                 <th>Receita</th>
-                                <th>Avaliação</th>
                                 <th>Data</th>
-                                <th>Ações</th>
+                                <th class="text-center">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($pending_comments as $comment): ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($comment['comment']) ?></td>
-                                    <td><?= htmlspecialchars($comment['author_name']) ?></td>
                                     <td>
-                                        <a href="<?= SITE_URL ?>?route=view_recipe&id=<?= $comment['recipe_id'] ?>" target="_blank">
+                                        <div class="text-truncate" style="max-width: 300px;" title="<?= htmlspecialchars($comment['content']) ?>">
+                                            <?= htmlspecialchars($comment['content']) ?>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-user text-muted me-1"></i>
+                                        <?= htmlspecialchars($comment['author_name']) ?>
+                                    </td>
+                                    <td>
+                                        <a href="<?= SITE_URL ?>?route=view_recipe&id=<?= $comment['recipe_id'] ?>" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-external-link-alt me-1 text-muted" style="font-size: 0.8rem;"></i>
                                             <?= htmlspecialchars($comment['recipe_title']) ?>
                                         </a>
                                     </td>
-                                    <td><?= str_repeat('⭐', $comment['rating']) ?></td>
-                                    <td><?= date('d/m/Y H:i', strtotime($comment['created_at'])) ?></td>
+                                    <td class="text-muted">
+                                        <i class="far fa-clock me-1"></i>
+                                        <?= date('d/m/Y H:i', strtotime($comment['created_at'])) ?>
+                                    </td>
                                     <td>
-                                        <form method="POST" class="d-inline">
-                                            <input type="hidden" name="item_type" value="comment">
-                                            <input type="hidden" name="item_id" value="<?= $comment['id'] ?>">
-                                            <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">
-                                                Aprovar
-                                            </button>
-                                            <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">
-                                                Rejeitar
-                                            </button>
-                                        </form>
+                                        <div class="d-inline-flex gap-2 justify-content-center w-100">
+                                            <form method="POST" action="" class="d-inline m-0">
+                                                <input type="hidden" name="item_id" value="<?= $comment['id'] ?>">
+                                                <input type="hidden" name="item_type" value="comment">
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="fas fa-check me-1"></i>
+                                                    Aprovar
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="" class="d-inline m-0">
+                                                <input type="hidden" name="item_id" value="<?= $comment['id'] ?>">
+                                                <input type="hidden" name="item_type" value="comment">
+                                                <input type="hidden" name="action" value="reject">
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-times me-1"></i>
+                                                    Rejeitar
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

@@ -46,6 +46,168 @@
     <!-- Custom JS -->
     <script src="<?php echo SITE_URL; ?>/assets/js/main.js"></script>
 
+    <!-- Função Global de Toast -->
+    <style>
+    .toast-notification-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 350px;
+        max-width: 500px;
+    }
+
+    .toast-notification {
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        border: none;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        animation: slideInRight 0.3s ease-out;
+        color: white;
+    }
+
+    .toast-notification.success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .toast-notification.danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+
+    .toast-notification.warning {
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    }
+
+    .toast-notification.info {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .toast-notification-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .toast-notification-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .toast-notification-body {
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .toast-notification-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        opacity: 0.8;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s;
+    }
+
+    .toast-notification-close:hover {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.2);
+    }
+    </style>
+
+    <script>
+    // Função global para mostrar toast
+    function showToast(message, type = 'info') {
+        // Remover toast anterior se existir
+        const existingToasts = document.querySelectorAll('.toast-notification');
+        existingToasts.forEach(toast => {
+            if (toast.dataset.type === type) {
+                toast.remove();
+            }
+        });
+        
+        // Criar container se não existir
+        let container = document.getElementById('toast-notification-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-notification-container';
+            container.className = 'toast-notification-container';
+            document.body.appendChild(container);
+        }
+        
+        // Ícones por tipo
+        const icons = {
+            'success': '<i class="fas fa-check-circle"></i>',
+            'danger': '<i class="fas fa-exclamation-circle"></i>',
+            'warning': '<i class="fas fa-exclamation-triangle"></i>',
+            'info': '<i class="fas fa-info-circle"></i>'
+        };
+        
+        const titles = {
+            'success': 'Sucesso',
+            'danger': 'Erro',
+            'warning': 'Aviso',
+            'info': 'Informação'
+        };
+        
+        // Criar toast
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification ' + type;
+        toast.dataset.type = type;
+        toast.innerHTML = `
+            <div class="toast-notification-header">
+                <h6 class="toast-notification-title">
+                    ${icons[type] || icons.info}
+                    ${titles[type] || 'Notificação'}
+                </h6>
+                <button type="button" class="toast-notification-close" onclick="this.closest('.toast-notification').remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="toast-notification-body">
+                ${message}
+            </div>
+        `;
+        
+        container.appendChild(toast);
+        
+        // Auto-remover após 5 segundos
+        setTimeout(function() {
+            if (toast.parentNode) {
+                toast.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(function() {
+                    toast.remove();
+                }, 300);
+            }
+        }, 5000);
+    }
+    </script>
+
     <!-- Script de Acessibilidade -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {

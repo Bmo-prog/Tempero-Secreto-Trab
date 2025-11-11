@@ -1,0 +1,59 @@
+services:
+  # Serviço do banco de dados MySQL
+  db:
+    image: mysql:8.0
+    container_name: tempero_secreto_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: tempero_secreto
+      MYSQL_USER: tempero_user
+      MYSQL_PASSWORD: tempero_password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/database.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./docker/mysql-config.cnf:/etc/mysql/conf.d/mysql-config.cnf
+    ports:
+      - "3306:3306"
+    networks:
+      - tempero_network
+
+  # Serviço da aplicação PHP
+  app:
+    build: .
+    container_name: tempero_secreto_app
+    restart: unless-stopped
+    depends_on:
+      - db
+    volumes:
+      - .:/var/www/html
+      - ./uploads:/var/www/html/uploads
+    ports:
+      - "8080:80"
+    env_file:
+      - docker.env
+    networks:
+      - tempero_network
+
+  # Serviço do phpMyAdmin (opcional, para gerenciar o banco)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: tempero_secreto_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_USER: tempero_user
+      PMA_PASSWORD: tempero_password
+    ports:
+      - "8081:80"
+    networks:
+      - tempero_network
+
+volumes:
+  db_data:
+
+networks:
+  tempero_network:
+    driver: bridge

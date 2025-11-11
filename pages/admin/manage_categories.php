@@ -124,12 +124,50 @@ $available_icons = [
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Gerenciar Categorias</h1>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
+        <button type="button" class="btn btn-primary" onclick="toggleCreateForm()">
             <i class="fas fa-plus me-2"></i>Nova Categoria
         </button>
     </div>
 
     <?php displayMessages(); ?>
+
+    <!-- Formulário de Criação (oculto por padrão) -->
+    <div id="createForm" class="card mb-4" style="display: none;">
+        <div class="card-header">
+            <h5 class="mb-0">Nova Categoria</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="">
+                <input type="hidden" name="action" value="create">
+                
+                <div class="mb-3">
+                    <label for="name" class="form-label">Nome</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Descrição</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="icon" class="form-label">Ícone</label>
+                    <select class="form-select" id="icon" name="icon">
+                        <?php foreach ($available_icons as $icon => $label): ?>
+                            <option value="<?php echo $icon; ?>">
+                                <?php echo $label; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Criar Categoria</button>
+                    <button type="button" class="btn btn-secondary" onclick="toggleCreateForm()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Lista de Categorias -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -146,15 +184,51 @@ $available_icons = [
                         </p>
                     </div>
                     <div class="card-footer bg-white border-top-0">
-                        <div class="btn-group w-100">
+                        <div id="editForm_<?php echo $category['id']; ?>" style="display: none;" class="mb-3">
+                            <form method="POST" action="" class="mb-3">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="id" value="<?php echo $category['id']; ?>">
+                                
+                                <div class="mb-2">
+                                    <label class="form-label small">Nome</label>
+                                    <input type="text" class="form-control form-control-sm" name="name" value="<?php echo htmlspecialchars($category['name']); ?>" required>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <label class="form-label small">Descrição</label>
+                                    <textarea class="form-control form-control-sm" name="description" rows="2"><?php echo htmlspecialchars($category['description'] ?? ''); ?></textarea>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <label class="form-label small">Ícone</label>
+                                    <select class="form-select form-select-sm" name="icon">
+                                        <?php foreach ($available_icons as $icon => $label): ?>
+                                            <option value="<?php echo $icon; ?>" <?php echo ($category['icon'] === $icon) ? 'selected' : ''; ?>>
+                                                <?php echo $label; ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary btn-sm">Salvar</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditForm(<?php echo $category['id']; ?>)">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div id="viewMode_<?php echo $category['id']; ?>" class="btn-group w-100">
                             <button type="button" class="btn btn-outline-primary" 
-                                    onclick="editCategory(<?php echo htmlspecialchars(json_encode($category)); ?>)">
+                                    onclick="toggleEditForm(<?php echo $category['id']; ?>)">
                                 <i class="fas fa-edit me-2"></i>Editar
                             </button>
-                            <button type="button" class="btn btn-outline-danger" 
-                                    onclick="deleteCategory(<?php echo $category['id']; ?>, '<?php echo htmlspecialchars($category['name']); ?>')">
-                                <i class="fas fa-trash-alt me-2"></i>Excluir
-                            </button>
+                            <form method="POST" action="" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir a categoria <?php echo htmlspecialchars(addslashes($category['name'])); ?>?')">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="<?php echo $category['id']; ?>">
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="fas fa-trash-alt me-2"></i>Excluir
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -163,121 +237,6 @@ $available_icons = [
     </div>
 </div>
 
-<!-- Modal de Criação -->
-<div class="modal fade" id="createCategoryModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form method="POST" action="">
-                <input type="hidden" name="action" value="create">
-                
-                <div class="modal-header">
-                    <h5 class="modal-title">Nova Categoria</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="name" name="name" required>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Descrição</label>
-                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="icon" class="form-label">Ícone</label>
-                        <select class="form-select" id="icon" name="icon">
-                            <?php foreach ($available_icons as $icon => $label): ?>
-                                <option value="<?php echo $icon; ?>">
-                                    <?php echo $label; ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Criar Categoria</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Modal de Edição -->
-<div class="modal fade" id="editCategoryModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form method="POST" action="">
-                <input type="hidden" name="action" value="update">
-                <input type="hidden" name="id" id="edit_id">
-                
-                <div class="modal-header">
-                    <h5 class="modal-title">Editar Categoria</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="edit_name" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="edit_name" name="name" required>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="edit_description" class="form-label">Descrição</label>
-                        <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="edit_icon" class="form-label">Ícone</label>
-                        <select class="form-select" id="edit_icon" name="icon">
-                            <?php foreach ($available_icons as $icon => $label): ?>
-                                <option value="<?php echo $icon; ?>">
-                                    <?php echo $label; ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Modal de Confirmação de Exclusão -->
-<div class="modal fade" id="deleteCategoryModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form method="POST" action="">
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="id" id="delete_id">
-                
-                <div class="modal-header">
-                    <h5 class="modal-title">Confirmar Exclusão</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                
-                <div class="modal-body">
-                    <p>Tem certeza que deseja excluir a categoria <strong id="delete_name"></strong>?</p>
-                    <p class="text-danger mb-0">Esta ação não pode ser desfeita.</p>
-                </div>
-                
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger">Excluir Categoria</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 <style>
 .card {
@@ -293,20 +252,6 @@ $available_icons = [
     gap: 0.5rem;
 }
 
-.modal-content {
-    border: none;
-    border-radius: 15px;
-}
-
-.modal-header {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-.modal-footer {
-    border-top: none;
-    padding-top: 0;
-}
 
 .form-control,
 .form-select {
@@ -359,43 +304,26 @@ $available_icons = [
 </style>
 
 <script>
-function editCategory(category) {
-    document.getElementById('edit_id').value = category.id;
-    document.getElementById('edit_name').value = category.name;
-    document.getElementById('edit_description').value = category.description || '';
-    document.getElementById('edit_icon').value = category.icon || 'fas fa-utensils';
-    
-    new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
+function toggleCreateForm() {
+    const form = document.getElementById('createForm');
+    if (form.style.display === 'none') {
+        form.style.display = 'block';
+        form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        form.style.display = 'none';
+    }
 }
 
-function deleteCategory(id, name) {
-    document.getElementById('delete_id').value = id;
-    document.getElementById('delete_name').textContent = name;
+function toggleEditForm(categoryId) {
+    const editForm = document.getElementById('editForm_' + categoryId);
+    const viewMode = document.getElementById('viewMode_' + categoryId);
     
-    new bootstrap.Modal(document.getElementById('deleteCategoryModal')).show();
-}
-
-// Preview dos ícones nos selects
-document.addEventListener('DOMContentLoaded', function() {
-    const iconSelects = document.querySelectorAll('select[name="icon"]');
-    
-    iconSelects.forEach(select => {
-        // Adicionar ícones às opções
-        select.querySelectorAll('option').forEach(option => {
-            option.innerHTML = `<i class="${option.value}"></i> ${option.textContent}`;
-        });
-        
-        // Usar biblioteca select2 para melhor visualização
-        $(select).select2({
-            templateResult: formatIconOption,
-            templateSelection: formatIconOption,
-            escapeMarkup: function(m) { return m; }
-        });
-    });
-});
-
-function formatIconOption(icon) {
-    if (!icon.id) return icon.text;
-    return `<i class="${icon.id}"></i> ${icon.text}`;
+    if (editForm.style.display === 'none') {
+        editForm.style.display = 'block';
+        viewMode.style.display = 'none';
+    } else {
+        editForm.style.display = 'none';
+        viewMode.style.display = 'flex';
+    }
 }
 </script> 

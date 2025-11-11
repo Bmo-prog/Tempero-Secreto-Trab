@@ -1,31 +1,68 @@
 <?php
+// Desabilitar exibição de erros ANTES de qualquer coisa
+ini_set('display_errors', 0);
+ini_set('display_startup_errors', 0);
+error_reporting(E_ALL);
+ini_set('log_errors', 1);
+
+// Limpar qualquer saída anterior
+while (ob_get_level()) {
+    ob_end_clean();
+}
+
 // Iniciar ou resumir a sessão
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-// Garantir que não haja saída antes dos headers
-ob_start();
-
-// Definir header de content-type
+// Definir header de content-type ANTES de qualquer saída
 header('Content-Type: application/json; charset=utf-8');
 
 // Prevenir cache
 header('Cache-Control: no-cache, must-revalidate');
 header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
 
-// Habilitar exibição de erros para debug
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+// Definir flag para indicar que é uma requisição de API
+define('API_REQUEST', true);
 
-// Incluir arquivos necessários
-require_once '../config/config.php';
+// Incluir arquivos necessários (desabilitar display_errors temporariamente)
+$old_display_errors = ini_get('display_errors');
+ini_set('display_errors', 0);
+
+require_once '../config.php';
+require_once '../includes/database.php';
 require_once '../includes/functions.php';
-require_once '../includes/auth.php'; // Adicionando o arquivo de autenticação
+require_once '../includes/auth.php';
+
+// Restaurar configuração original
+ini_set('display_errors', $old_display_errors);
 
 // Função para retornar resposta JSON
 function sendJsonResponse($data, $statusCode = 200) {
+    // Limpar qualquer saída anterior
+    while (ob_get_level()) {
+        ob_end_clean();
+    }
+    
+    // Limpar qualquer saída de buffer
+    if (ob_get_contents()) {
+        ob_clean();
+    }
+    
     http_response_code($statusCode);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+    
+    // Verificar se o JSON é válido
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        http_response_code(500);
+        $json = json_encode([
+            'success' => false,
+            'error' => 'Erro ao gerar resposta JSON',
+            'message' => json_last_error_msg()
+        ], JSON_UNESCAPED_UNICODE);
+    }
+    
+    echo $json;
     exit;
 }
 
@@ -107,11 +144,9 @@ try {
     error_log("Trace: " . $e->getTraceAsString());
     
     sendJsonResponse([
+        'success' => false,
         'error' => 'Erro ao processar curtida',
-        'details' => $e->getMessage()
+        'message' => 'Erro ao processar curtida: ' . $e->getMessage()
     ], 500);
 }
-
-// Limpar qualquer saída em buffer
-ob_end_flush();
 ?> 

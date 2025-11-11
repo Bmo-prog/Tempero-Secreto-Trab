@@ -341,6 +341,27 @@ $rejected_recipes = array_filter($recipes, function($recipe) {
                     </div>
                 <?php endif; ?>
             <?php endif; ?>
+
+            <!-- Configurações da Conta -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Configurações da Conta</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="<?php echo SITE_URL; ?>?route=settings" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Editar Perfil
+                            </a>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <a href="<?php echo SITE_URL; ?>?route=delete_account" class="btn btn-outline-danger">
+                                <i class="fas fa-trash me-2"></i>Excluir Conta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

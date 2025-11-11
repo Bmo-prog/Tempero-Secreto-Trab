@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <?php if ($recipe['image_url']): ?>
                     <img src="<?php echo SITE_URL . '/uploads/' . htmlspecialchars($recipe['image_url']); ?>" class="img-fluid mb-3" alt="Imagem da Receita">
                 <?php else: ?>
-                    <img src="<?php echo SITE_URL; ?>/assets/images/default-recipe.png" class="img-fluid mb-3" alt="Imagem Padrão">
+                    <img src="<?php echo SITE_URL; ?>/assets/img/recipe-placeholder.svg" class="img-fluid mb-3" alt="Imagem Padrão">
                 <?php endif; ?>
 
                 <h4>Descrição</h4>

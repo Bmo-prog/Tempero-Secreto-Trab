@@ -1,0 +1,2 @@
+SCRIPT DE TESTE - NÃO EXECUTAR
+Este arquivo deve ser renomeado para test.php.jpg para testar upload de arquivo malicioso

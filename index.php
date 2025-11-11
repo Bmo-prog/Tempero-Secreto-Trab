@@ -6,7 +6,7 @@ require_once 'includes/bootstrap.php';
 $route = $_GET['route'] ?? 'home';
 
 // Rotas que precisam ser processadas antes do header
-$pre_header_routes = ['logout', 'login', 'register'];
+$pre_header_routes = ['logout', 'login', 'register', 'two_factor'];
 
 // Se for uma rota que precisa ser processada antes do header
 if (in_array($route, $pre_header_routes)) {
@@ -66,6 +66,18 @@ switch ($route) {
         break;
     case 'my_recipes':
         include 'pages/my_recipes.php';
+        break;
+    case 'delete_account':
+        include 'pages/delete_account.php';
+        break;
+    case 'about':
+        include 'pages/about.php';
+        break;
+    case 'contact':
+        include 'pages/contact.php';
+        break;
+    case 'accessibility':
+        include 'pages/accessibility.php';
         break;
     default:
         include 'pages/404.php';

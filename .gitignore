@@ -7,6 +7,7 @@ uploads/
 # Arquivos de ambiente
 .env
 .env.*
+docker.env
 
 # Arquivos de IDE/Editor
 .idea/

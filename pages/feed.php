@@ -81,7 +81,20 @@ try {
     error_log("Parâmetros: " . print_r($params, true));
 
     // Contar total de registros para paginação
-    $countQuery = str_replace("SELECT r.*, u.username", "SELECT COUNT(*)", $query);
+    $countQuery = "SELECT COUNT(*) FROM recipes r 
+                   LEFT JOIN categories c ON r.category_id = c.id 
+                   LEFT JOIN users u ON r.user_id = u.id 
+                   WHERE r.status = 'approved'";
+    
+    // Adicionar filtros à query de contagem
+    if ($category_id) {
+        $countQuery .= " AND r.category_id = ?";
+    }
+    
+    if ($search) {
+        $countQuery .= " AND (r.title LIKE ? OR r.description LIKE ? OR r.ingredients LIKE ?)";
+    }
+    
     $countStmt = $pdo->prepare($countQuery);
     if (!$countStmt) {
         throw new Exception("Erro ao preparar query de contagem: " . print_r($pdo->errorInfo(), true));
@@ -210,6 +223,38 @@ error_log("Status final - Receitas: " . count($recipes) . ", Páginas: " . $tota
     <!-- Mensagens -->
     <?php displayMessages(); ?>
 
+    <!-- Função para obter imagem padrão baseada no título da receita -->
+    <?php
+    function getDefaultRecipeImage($title) {
+        $title_lower = mb_strtolower($title, 'UTF-8');
+        $image_map = [
+            'macarrão à bolonhesa' => 'espagueteabolonhesa.webp',
+            'espaguete à bolonhesa' => 'espagueteabolonhesa.webp',
+            'espaguete a bolonhesa' => 'espagueteabolonhesa.webp',
+            'bife à parmegiana' => 'bife_a_parmegiana.jpg',
+            'bife a parmegiana' => 'bife_a_parmegiana.jpg',
+            'frango grelhado' => 'frango_grelhado_com_ervas.webp',
+            'macarrão com molho pesto' => 'macarrao_molho_pesto.jpg',
+            'macarrão ao molho pesto' => 'macarrao_molho_pesto.jpg',
+            'lasanha de queijo' => 'lasanhadequeijo.png',
+            'costelinha' => 'costelhinha_com_molho_barbecue.webp',
+            'costelinha com molho barbecue' => 'costelhinha_com_molho_barbecue.webp',
+            'salada tropical' => 'salada-tropical.webp',
+            'salada grega' => 'salada-grega.jpg',
+            'salada caesar' => 'saladas.jpg',
+            'pudim' => 'pudim.jpg',
+            'pudim de leite' => 'pudim.jpg',
+        ];
+        
+        foreach ($image_map as $key => $image) {
+            if (strpos($title_lower, $key) !== false) {
+                return SITE_URL . '/assets/img/' . $image;
+            }
+        }
+        return null;
+    }
+    ?>
+
     <!-- Lista de Receitas -->
     <?php if (empty($recipes)): ?>
         <div class="alert alert-info shadow-sm">
@@ -228,8 +273,16 @@ error_log("Status final - Receitas: " . count($recipes) . ", Páginas: " . $tota
             <?php foreach ($recipes as $recipe): ?>
                 <div class="col animate-fade-in">
                     <div class="card h-100 shadow-sm recipe-card">
-                        <?php if (!empty($recipe['image_url'])): ?>
-                            <img src="<?php echo SITE_URL; ?>/uploads/recipes/<?php echo htmlspecialchars($recipe['image_url']); ?>" 
+                        <?php
+                        $image_url = null;
+                        if (!empty($recipe['image_url'])) {
+                            $image_url = SITE_URL . '/uploads/' . htmlspecialchars($recipe['image_url']);
+                        } else {
+                            $image_url = getDefaultRecipeImage($recipe['title']);
+                        }
+                        ?>
+                        <?php if ($image_url): ?>
+                            <img src="<?php echo $image_url; ?>" 
                                  class="card-img-top" alt="<?php echo htmlspecialchars($recipe['title']); ?>"
                                  style="height: 200px; object-fit: cover;">
                         <?php else: ?>
@@ -349,19 +402,29 @@ error_log("Status final - Receitas: " . count($recipes) . ", Páginas: " . $tota
 
 .category-pill i {
     font-size: 1.1rem;
+    color: var(--primary-color);
+    transition: color 0.3s ease;
+}
+
+.category-pill.active i,
+.category-pill:hover i {
+    color: var(--black);
 }
 
 .btn-primary {
-    background: var(--black);
-    border-color: var(--black);
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--black) !important;
     transition: all 0.3s ease;
+    font-weight: 600;
 }
 
 .btn-primary:hover {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    color: var(--black);
+    background: var(--primary-dark) !important;
+    border-color: var(--primary-dark) !important;
+    color: var(--black) !important;
     transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
 }
 
 .btn-outline-danger {
@@ -470,6 +533,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     const responseText = await response.text();
                     console.log('Resposta como texto:', responseText);
                     
+                    // Verificar se a resposta está vazia
+                    if (!responseText || responseText.trim() === '') {
+                        throw new Error('Resposta vazia do servidor');
+                    }
+                    
                     // Tentar fazer o parse do JSON
                     let data;
                     try {
@@ -477,12 +545,19 @@ document.addEventListener('DOMContentLoaded', function() {
                         console.log('Dados JSON:', data);
                     } catch (jsonError) {
                         console.error('Erro ao fazer parse do JSON:', jsonError);
-                        throw new Error('Resposta inválida do servidor');
+                        console.error('Resposta recebida:', responseText);
+                        throw new Error('Resposta inválida do servidor. A resposta não é um JSON válido.');
                     }
                     
                     // Verificar se a resposta é ok
                     if (!response.ok) {
-                        throw new Error(data.error || `Erro do servidor: ${response.status}`);
+                        const errorMsg = data.error || data.message || `Erro do servidor: ${response.status}`;
+                        throw new Error(errorMsg);
+                    }
+                    
+                    // Verificar se há erro na resposta mesmo com status 200
+                    if (data.error && !data.success) {
+                        throw new Error(data.error || data.message || 'Erro ao processar curtida');
                     }
                     
                     if (data.success) {
@@ -515,7 +590,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 } catch (error) {
                     console.error('Erro:', error);
-                    alert(`Erro ao processar curtida: ${error.message}`);
+                    showToast('Erro ao processar curtida: ' + error.message, 'danger');
                 } finally {
                     // Reabilitar o botão
                     this.disabled = false;

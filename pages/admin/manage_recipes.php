@@ -165,34 +165,34 @@ $recipes = $stmt->fetchAll();
                             </td>
                             <td><?php echo date('d/m/Y H:i', strtotime($recipe['created_at'])); ?></td>
                             <td>
-                                <div class="btn-group">
+                                <div class="d-inline-flex gap-2 justify-content-center w-100">
                                     <?php if ($recipe['status'] === 'pending'): ?>
-                                        <form method="POST" action="" class="d-inline" 
-                                              onsubmit="return confirm('Tem certeza que deseja aprovar esta receita?');">
+                                        <form method="POST" action="" class="d-inline m-0">
                                             <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                                             <input type="hidden" name="recipe_id" value="<?php echo $recipe['id']; ?>">
                                             <input type="hidden" name="action" value="approve">
-                                            <button type="submit" class="btn btn-success btn-sm" title="Aprovar receita">
-                                                <i class="fas fa-check"></i>
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="fas fa-check me-1"></i>
+                                                Aprovar
                                             </button>
                                         </form>
-                                        <form method="POST" action="" class="d-inline" 
-                                              onsubmit="return confirm('Tem certeza que deseja rejeitar esta receita?');">
+                                        <form method="POST" action="" class="d-inline m-0">
                                             <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                                             <input type="hidden" name="recipe_id" value="<?php echo $recipe['id']; ?>">
                                             <input type="hidden" name="action" value="reject">
-                                            <button type="submit" class="btn btn-danger btn-sm" title="Rejeitar receita">
-                                                <i class="fas fa-times"></i>
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-times me-1"></i>
+                                                Rejeitar
                                             </button>
                                         </form>
                                     <?php endif; ?>
-                                    <form method="POST" action="" class="d-inline" 
-                                          onsubmit="return confirm('Tem certeza que deseja excluir esta receita?');">
+                                    <form method="POST" action="" class="d-inline m-0">
                                         <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                                         <input type="hidden" name="recipe_id" value="<?php echo $recipe['id']; ?>">
                                         <input type="hidden" name="action" value="delete">
-                                        <button type="submit" class="btn btn-danger btn-sm" title="Excluir receita">
-                                            <i class="fas fa-trash"></i>
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash me-1"></i>
+                                            Excluir
                                         </button>
                                     </form>
                                 </div>

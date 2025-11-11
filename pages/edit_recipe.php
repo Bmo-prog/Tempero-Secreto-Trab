@@ -77,17 +77,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Se não houver erros, atualizar a receita
     if (empty($errors)) {
         // Processar a imagem se uma nova foi enviada
-        $image_path = $recipe['image'];
+        $image_url = $recipe['image_url'] ?? null;
         if (isset($_FILES['image']) && $_FILES['image']['size'] > 0) {
-            $upload_result = uploadImage($_FILES['image'], 'recipes');
-            if ($upload_result['success']) {
-                // Deletar a imagem antiga se existir
-                if ($image_path && file_exists($image_path)) {
-                    unlink($image_path);
-                }
-                $image_path = $upload_result['path'];
+            $file = $_FILES['image'];
+            
+            // Usar SecureUpload para validação completa
+            $uploadDir = __DIR__ . '/../uploads/recipes';
+            $result = SecureUpload::processUpload($file, $uploadDir, [
+                'max_size' => MAX_FILE_SIZE,
+                'allowed_types' => ALLOWED_IMAGE_TYPES,
+                'allowed_extensions' => ['jpg', 'jpeg', 'png', 'gif']
+            ]);
+
+            if (!$result['success']) {
+                $errors[] = $result['error'];
             } else {
-                $errors[] = $upload_result['error'];
+                // Deletar a imagem antiga se existir
+                if ($image_url && file_exists(__DIR__ . '/../uploads/' . $image_url)) {
+                    @unlink(__DIR__ . '/../uploads/' . $image_url);
+                }
+                // Extrair apenas o nome do arquivo da pasta recipes
+                $image_url = 'recipes/' . $result['filename'];
             }
         }
         
@@ -95,14 +105,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare("
                 UPDATE recipes 
                 SET title = ?, description = ?, ingredients = ?, instructions = ?,
-                    preparation_time = ?, servings = ?, difficulty = ?, image = ?,
+                    preparation_time = ?, servings = ?, difficulty = ?, image_url = ?,
                     updated_at = NOW()
                 WHERE id = ? AND user_id = ?
             ");
             
             if ($stmt->execute([
                 $title, $description, $ingredients, $instructions,
-                $preparation_time, $servings, $difficulty, $image_path,
+                $preparation_time, $servings, $difficulty, $image_url,
                 $recipe_id, getCurrentUserId()
             ])) {
                 setMessage('success', 'Receita atualizada com sucesso!');
@@ -211,9 +221,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <div class="mb-4">
                         <label for="image" class="form-label">Imagem da Receita</label>
-                        <?php if ($recipe['image']): ?>
+                        <?php if (!empty($recipe['image_url'])): ?>
                             <div class="recipe-preview mb-2">
-                                <img src="<?php echo SITE_URL . '/' . $recipe['image']; ?>" 
+                                <img src="<?php echo SITE_URL . '/uploads/' . htmlspecialchars($recipe['image_url']); ?>" 
                                      class="img-fluid" alt="Imagem atual da receita">
                             </div>
                         <?php endif; ?>
